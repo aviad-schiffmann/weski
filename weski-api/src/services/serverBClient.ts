@@ -4,10 +4,12 @@ import { HotelSearchRequest, HotelSearchResult } from '../types/hotels';
 // ── Server B wire types ───────────────────────────────────────────────────────
 
 interface ServerBRequest {
+  query: {
   from_date: string;
   to_date: string;
   travelers: number;
   location: number;
+  };
 }
 
 interface ServerBHotel {
@@ -62,16 +64,26 @@ export class ServerBClient extends HotelAPIClient {
 
   protected toServerRequest(request: HotelSearchRequest): ServerBRequest {
     return {
-      from_date: request.start_date,
-      to_date: request.end_date,
-      travelers: request.group_size,
-      location: request.ski_site,
-    };
+        query: {
+        from_date: request.start_date,
+        to_date: request.end_date,
+        travelers: request.group_size,
+        location: request.ski_site,
+      }
+    }
   }
 
   protected fromServerResponse(raw: unknown, groupSize: number): ServerBHotelResult[] {
-    const { body } = raw as ServerBResponse;
-    return body.accommodations.map((h) => {
+    const response = raw as ServerBResponse;
+    // API Gateway may deliver body as a JSON string rather than a parsed object
+
+    const body: ServerBResponse['body'] =
+      typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+    if (body?.success !== 'true') {
+      console.error('[ServerB] API responded with success=false:', body);
+      return [];
+    }
+    return body?.accommodations?.map((h) => {
       const mainImageEntry = h.HotelDescriptiveContent.Images.find(
         (img) => img.MainImage === 'True'
       );
@@ -113,7 +125,7 @@ export class ServerBClient extends HotelAPIClient {
       { length: 10 - request.group_size + 1 },
       (_, i) => request.group_size + i
     );
-
+    console.log('here 1')
     const PARKED = new Promise<never>(() => {});
 
     type Settled = { results: ServerBHotelResult[]; idx: number };
@@ -121,8 +133,11 @@ export class ServerBClient extends HotelAPIClient {
     const slots: Promise<Settled>[] = groupSizes.map((size, idx) => {
       const body = this.toServerRequest({ ...request, group_size: size });
       return this.post<ServerBResponse>('', body)
-        .then((raw) => ({ results: this.fromServerResponse(raw, size), idx }))
-        .catch(() => ({ results: [] as ServerBHotelResult[], idx }));
+        .then((raw) => ({ results: this.fromServerResponse(raw, size) ?? [], idx }))
+        .catch((err) => {
+          console.error(`[ServerB] group_size=${size} failed:`, err?.message ?? err);
+          return { results: [] as ServerBHotelResult[], idx };
+        });
     });
 
     const racing: Promise<Settled>[] = [...slots];

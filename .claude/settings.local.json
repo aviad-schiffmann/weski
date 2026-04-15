@@ -3,7 +3,10 @@
     "allow": [
       "Bash(npm run:*)",
       "Bash(python3 -c ':*)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(npm install:*)",
+      "Bash(sed -i 's/^import express from/import cors from '\\\\''cors'\\\\'';\\\\nimport express from/' /c/weski-fullstack-assignment/weski-api/src/server.ts)",
+      "Bash(sed -i 's/app.use\\(express.json\\(\\)\\);/app.use\\(cors\\(\\)\\);\\\\napp.use\\(express.json\\(\\)\\);/' /c/weski-fullstack-assignment/weski-api/src/server.ts)"
     ]
   }
 }

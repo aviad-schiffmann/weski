@@ -12,11 +12,19 @@ export class BaseAPIClient {
       },
     });
 
-    // Add response interceptor for error handling
+    this.client.interceptors.request.use((config) => {
+      console.log(`[HTTP] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
+      console.log('[HTTP] body:', JSON.stringify(config.data));
+      return config;
+    });
+
     this.client.interceptors.response.use(
-      (response) => response,
+      (response) => {
+        console.log(`[HTTP] ${response.status} ←`, JSON.stringify(response.data).slice(0, 300));
+        return response;
+      },
       (error) => {
-        console.error('API Error:', error.response?.data || error.message);
+        console.error('[HTTP] error:', error.response?.status, error.response?.data || error.message);
         return Promise.reject(error);
       }
     );

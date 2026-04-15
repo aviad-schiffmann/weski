@@ -16,7 +16,13 @@ class ServerBClient extends hotelAPIClient_1.HotelAPIClient {
         };
     }
     fromServerResponse(raw, groupSize) {
-        const { body } = raw;
+        const response = raw;
+        // API Gateway may deliver body as a JSON string rather than a parsed object
+        const body = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+        if (body?.success !== 'true') {
+            console.error('[ServerB] API responded with success=false:', body);
+            return [];
+        }
         return body.accommodations.map((h) => {
             const mainImageEntry = h.HotelDescriptiveContent.Images.find((img) => img.MainImage === 'True');
             return {
@@ -52,12 +58,16 @@ class ServerBClient extends hotelAPIClient_1.HotelAPIClient {
      */
     async *searchHotelsStream(request) {
         const groupSizes = Array.from({ length: 10 - request.group_size + 1 }, (_, i) => request.group_size + i);
+        console.log('here 1');
         const PARKED = new Promise(() => { });
         const slots = groupSizes.map((size, idx) => {
             const body = this.toServerRequest({ ...request, group_size: size });
             return this.post('', body)
                 .then((raw) => ({ results: this.fromServerResponse(raw, size), idx }))
-                .catch(() => ({ results: [], idx }));
+                .catch((err) => {
+                console.error(`[ServerB] group_size=${size} failed:`, err?.message ?? err);
+                return { results: [], idx };
+            });
         });
         const racing = [...slots];
         for (let remaining = groupSizes.length; remaining > 0; remaining--) {

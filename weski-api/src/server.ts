@@ -1,3 +1,4 @@
+import cors from 'cors';
 import express from 'express';
 import { ServerAClient, ServerBClient } from './services';
 import { HotelSearchRequest } from './types/hotels';
@@ -5,6 +6,7 @@ import { HotelSearchRequest } from './types/hotels';
 const app = express();
 const port = process.env.PORT || 3000;
 
+app.use(cors());
 app.use(express.json());
 
 const serverBClient = new ServerBClient(process.env.SERVER_B_API_KEY);
@@ -67,6 +69,7 @@ app.post('/hotels/search', async (req, res) => {
 app.post('/hotels/search/stream', async (req, res) => {
   const { query } = req.body;
   const { ski_site, from_date, to_date, group_size } = query ?? {};
+  console.log('[Stream Search] Received request:', { ski_site, from_date, to_date, group_size });
 
   if (!from_date || !to_date || !group_size || ski_site == null) {
     return res.status(400).json({

@@ -57,8 +57,10 @@ export const useHotelSearch = (): UseHotelSearchResult => {
                 const data = line.slice(6).trim();
                 if (!data) continue;
                 try {
-                  const batch = JSON.parse(data) as Hotel[];
-                  setHotels((prev) => [...prev, ...batch]);
+                  const batch = JSON.parse(data);
+                  if (Array.isArray(batch)) {
+                    setHotels((prev) => [...prev, ...batch]);
+                  }
                 } catch {
                   // ignore malformed lines
                 }
