@@ -1,33 +1,17 @@
-import React, { useMemo } from 'react';
-import { useSSE } from '../hooks/useSSE';
+import React from 'react';
 import HotelsList from './hotels-list/hotels-list';
-import { HotelSearchResult } from '../types/hotels';
+import { Hotel } from '../types/hotels';
 
-const SSEComponent: React.FC = () => {
-  const { events, isLoading, isConnected, error } = useSSE('http://localhost:3000/events');
+interface SSEComponentProps {
+  hotels: Hotel[];
+  isLoading: boolean;
+  error: string | null;
+}
 
-  // Parse hotel data from events
-  const hotels = useMemo<HotelSearchResult[]>(() => {
-    return events
-      .map((event) => {
-        try {
-          return JSON.parse(event.data) as HotelSearchResult;
-        } catch {
-          return null;
-        }
-      })
-      .filter((hotel): hotel is HotelSearchResult => hotel !== null);
-  }, [events]);
-
+const SSEComponent: React.FC<SSEComponentProps> = ({ hotels, isLoading, error }) => {
   return (
     <div>
-      <div>
-        <h2>Search Status</h2>
-        <p>
-          Status: {isLoading ? 'Connecting…' : isConnected ? 'Connected' : 'Disconnected'}
-        </p>
-        {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-      </div>
+      {error && <p style={{ color: 'red' }}>Error: {error}</p>}
       <HotelsList hotels={hotels} isLoading={isLoading} />
     </div>
   );

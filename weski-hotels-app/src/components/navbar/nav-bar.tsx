@@ -2,12 +2,17 @@ import React from "react";
 import "./nav-bar.scss";
 import WeSkiLogo from "../weski-logo/weski-logo";
 import SearchForm from "../search-form/search-form";
+import { HotelSearchRequest } from "../../types/hotels";
 
-const NavBar: React.FC = () => {
+interface NavBarProps {
+    onSearch: (params: HotelSearchRequest) => void;
+}
+
+const NavBar: React.FC<NavBarProps> = ({ onSearch }) => {
     return (
         <div className="nav-bar">
             <WeSkiLogo />
-            <SearchForm />
+            <SearchForm onSearch={onSearch} />
         </div>
     );
 }
