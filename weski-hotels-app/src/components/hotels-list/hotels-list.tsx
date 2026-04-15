@@ -1,9 +1,9 @@
 import React from 'react';
-import { HotelSearchResult } from '../../types/hotels';
+import { Hotel } from '../../types/hotels';
 import './hotels-list.scss';
 
 interface HotelsListProps {
-  hotels: HotelSearchResult[];
+  hotels: Hotel[];
   isLoading: boolean;
 }
 
@@ -16,13 +16,31 @@ const HotelsList: React.FC<HotelsListProps> = ({ hotels, isLoading }) => {
     return <div className="hotels-list__empty">No hotels found</div>;
   }
 
+  const sortedHotels = [...hotels].sort((a, b) => a.price - b.price);
+
   return (
     <div className="hotels-list">
       <h2>Available Hotels</h2>
       <div className="hotels-list__container">
-        {hotels.map((hotel, index) => (
+        {sortedHotels.map((hotel, index) => (
           <div key={index} className="hotel-card">
-            <h3 className="hotel-card__name">{hotel.hotel_name}</h3>
+            {(hotel.main_image ?? hotel.images?.[0]) && (
+              <img
+                className="hotel-card__image"
+                src={hotel.main_image ?? hotel.images[0]}
+                alt={hotel.hotel_name}
+              />
+            )}
+            <div className="hotel-card__header">
+              <h3 className="hotel-card__name">{hotel.hotel_name}</h3>
+              <div className="hotel-card__stars" aria-label={`${hotel.rating} out of 5 stars`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <span key={i} className={i < hotel.rating ? 'star star--filled' : 'star star--empty'}>
+                    ★
+                  </span>
+                ))}
+              </div>
+            </div>
             <div className="hotel-card__details">
               <p>
                 <span className="hotel-card__label">Guests:</span>

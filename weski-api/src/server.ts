@@ -7,6 +7,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(cors());
+app.use((_, res, next) => { res.setHeader("X-Weski-Server", "true"); next(); });
 app.use(express.json());
 
 const serverBClient = new ServerBClient(process.env.SERVER_B_API_KEY);

@@ -33,7 +33,8 @@
   background: white;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  padding: 20px;
+  overflow: hidden;
+  padding: 0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: box-shadow 0.3s ease, transform 0.2s ease;
 
@@ -42,14 +43,38 @@
     transform: translateY(-2px);
   }
 
+  &__image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__header {
+    padding: 16px 20px 0;
+  }
+
   &__name {
-    margin: 0 0 15px 0;
+    margin: 0 0 6px 0;
     font-size: 18px;
     color: #333;
     font-weight: 600;
   }
 
+  &__stars {
+    margin-bottom: 12px;
+
+    .star {
+      font-size: 16px;
+      line-height: 1;
+
+      &--filled { color: #f5a623; }
+      &--empty  { color: #ddd; }
+    }
+  }
+
   &__details {
+    padding: 0 20px 20px;
     font-size: 14px;
     color: #666;
 

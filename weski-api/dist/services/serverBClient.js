@@ -9,10 +9,12 @@ class ServerBClient extends hotelAPIClient_1.HotelAPIClient {
     }
     toServerRequest(request) {
         return {
-            from_date: request.start_date,
-            to_date: request.end_date,
-            travelers: request.group_size,
-            location: request.ski_site,
+            query: {
+                from_date: request.start_date,
+                to_date: request.end_date,
+                travelers: request.group_size,
+                location: request.ski_site,
+            }
         };
     }
     fromServerResponse(raw, groupSize) {
@@ -23,7 +25,8 @@ class ServerBClient extends hotelAPIClient_1.HotelAPIClient {
             console.error('[ServerB] API responded with success=false:', body);
             return [];
         }
-        return body.accommodations.map((h) => {
+        console.log(`[ServerB] API responded with ${JSON.stringify(body).slice(0, 200)}`);
+        return body?.accommodations?.map((h) => {
             const mainImageEntry = h.HotelDescriptiveContent.Images.find((img) => img.MainImage === 'True');
             return {
                 hotel_name: h.HotelName,
@@ -63,7 +66,7 @@ class ServerBClient extends hotelAPIClient_1.HotelAPIClient {
         const slots = groupSizes.map((size, idx) => {
             const body = this.toServerRequest({ ...request, group_size: size });
             return this.post('', body)
-                .then((raw) => ({ results: this.fromServerResponse(raw, size), idx }))
+                .then((raw) => ({ results: this.fromServerResponse(raw, size) ?? [], idx }))
                 .catch((err) => {
                 console.error(`[ServerB] group_size=${size} failed:`, err?.message ?? err);
                 return { results: [], idx };

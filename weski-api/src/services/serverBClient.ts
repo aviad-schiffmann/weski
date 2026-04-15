@@ -7,8 +7,8 @@ interface ServerBRequest {
   query: {
   from_date: string;
   to_date: string;
-  travelers: number;
-  location: number;
+  group_size: number;
+  ski_site: number;
   };
 }
 
@@ -67,8 +67,8 @@ export class ServerBClient extends HotelAPIClient {
         query: {
         from_date: request.start_date,
         to_date: request.end_date,
-        travelers: request.group_size,
-        location: request.ski_site,
+        group_size: request.group_size,
+        ski_site: request.ski_site,
       }
     }
   }
@@ -83,6 +83,7 @@ export class ServerBClient extends HotelAPIClient {
       console.error('[ServerB] API responded with success=false:', body);
       return [];
     }
+    console.log(`[ServerB] API responded with ${JSON.stringify(body).slice(0, 500)}`);
     return body?.accommodations?.map((h) => {
       const mainImageEntry = h.HotelDescriptiveContent.Images.find(
         (img) => img.MainImage === 'True'

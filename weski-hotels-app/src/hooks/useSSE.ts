@@ -33,6 +33,7 @@ export const useHotelSearch = (): UseHotelSearchResult => {
       body,
     })
       .then((response) => {
+        console.log('[search] status:', response.status, 'x-weski-server:', response.headers.get('x-weski-server'));
         if (!response.ok || !response.body) {
           throw new Error(`HTTP error ${response.status}`);
         }
@@ -44,11 +45,14 @@ export const useHotelSearch = (): UseHotelSearchResult => {
         const pump = (): Promise<void> =>
           reader.read().then(({ done, value }) => {
             if (done) {
+              console.log('[pump] stream done, remaining buffer:', JSON.stringify(buffer));
               setIsLoading(false);
               return;
             }
 
-            buffer += decoder.decode(value, { stream: true });
+            const chunk = decoder.decode(value, { stream: true });
+            console.log('[pump] chunk:', JSON.stringify(chunk.slice(0, 120)));
+            buffer += chunk;
             const lines = buffer.split('\n');
             buffer = lines.pop() ?? '';
 
@@ -59,10 +63,13 @@ export const useHotelSearch = (): UseHotelSearchResult => {
                 try {
                   const batch = JSON.parse(data);
                   if (Array.isArray(batch)) {
+                    console.log('[pump] parsed batch, size:', batch.length);
                     setHotels((prev) => [...prev, ...batch]);
+                  } else {
+                    console.log('[pump] data is not an array:', typeof batch, JSON.stringify(data).slice(0, 80));
                   }
-                } catch {
-                  // ignore malformed lines
+                } catch (e) {
+                  console.warn('[pump] JSON parse failed for:', JSON.stringify(data).slice(0, 80), e);
                 }
               }
             }
@@ -73,6 +80,7 @@ export const useHotelSearch = (): UseHotelSearchResult => {
         return pump();
       })
       .catch((err) => {
+        console.error('[search] fetch error:', err);
         setError(err instanceof Error ? err.message : 'Search failed');
         setIsLoading(false);
       });

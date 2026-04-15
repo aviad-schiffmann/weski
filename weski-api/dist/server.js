@@ -9,6 +9,7 @@ const services_1 = require("./services");
 const app = (0, express_1.default)();
 const port = process.env.PORT || 3000;
 app.use((0, cors_1.default)());
+app.use((_, res, next) => { res.setHeader("X-Weski-Server", "true"); next(); });
 app.use(express_1.default.json());
 const serverBClient = new services_1.ServerBClient(process.env.SERVER_B_API_KEY);
 // One client per upstream server (API keys from env)
