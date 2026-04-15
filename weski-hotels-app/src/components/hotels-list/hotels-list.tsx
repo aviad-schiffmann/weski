@@ -9,10 +9,10 @@ interface HotelsListProps {
 
 const HotelsList: React.FC<HotelsListProps> = ({ hotels, isLoading }) => {
   if (isLoading && hotels.length === 0) {
-    return <div className="hotels-list__loading">Loading hotels...</div>;
+    return <div className="hotels-list__loading">Searching for hotels…</div>;
   }
 
-  if (hotels.length === 0) {
+  if (!isLoading && hotels.length === 0) {
     return <div className="hotels-list__empty">No hotels found</div>;
   }
 
@@ -20,7 +20,7 @@ const HotelsList: React.FC<HotelsListProps> = ({ hotels, isLoading }) => {
 
   return (
     <div className="hotels-list">
-      <h2>Available Hotels</h2>
+      <h2>Available Hotels ({hotels.length})</h2>
       <div className="hotels-list__container">
         {sortedHotels.map((hotel, index) => (
           <div key={index} className="hotel-card">
@@ -54,6 +54,9 @@ const HotelsList: React.FC<HotelsListProps> = ({ hotels, isLoading }) => {
           </div>
         ))}
       </div>
+      {isLoading && (
+        <div className="hotels-list__loading-more">Loading more hotels…</div>
+      )}
     </div>
   );
 };
