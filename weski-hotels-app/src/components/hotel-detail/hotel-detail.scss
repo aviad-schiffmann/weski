@@ -1,0 +1,189 @@
+.hotel-detail {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px);
+  }
+
+  &__image-container {
+    width: 100%;
+    height: 250px;
+    overflow: hidden;
+    background: #f5f5f5;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+
+    .hotel-detail:hover & {
+      transform: scale(1.05);
+    }
+  }
+
+  &__header {
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 20px;
+    color: #333;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  &__rating {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  &__rating-stars {
+    font-size: 14px;
+  }
+
+  &__rating-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ff9500;
+    background: #fff8f0;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+
+  &__content {
+    padding: 20px;
+  }
+
+  &__info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 6px;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+
+    &.price {
+      color: #2ecc71;
+      font-size: 18px;
+    }
+  }
+
+  &__section-title {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: #333;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__location {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 6px;
+  }
+
+  &__coordinates {
+    margin-bottom: 12px;
+
+    p {
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      gap: 10px;
+    }
+  }
+
+  &__distances {
+    span {
+      display: block;
+      margin-bottom: 8px;
+    }
+  }
+
+  &__distance-list {
+    margin: 8px 0 0 0;
+    padding-left: 20px;
+    list-style: none;
+  }
+
+  &__distance-item {
+    font-size: 13px;
+    color: #555;
+    margin: 4px 0;
+
+    &::before {
+      content: '📍 ';
+      margin-right: 6px;
+    }
+  }
+
+  &__gallery {
+    padding-top: 15px;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  &__images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+  }
+
+  &__gallery-image {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+  }
+}

@@ -1,0 +1,125 @@
+import express from 'express';
+import { ServerAClient, ServerBClient } from './services';
+import { HotelSearchRequest } from './types/hotels';
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.use(express.json());
+
+const serverBClient = new ServerBClient(process.env.SERVER_B_API_KEY);
+
+// One client per upstream server (API keys from env)
+const hotelClients = [
+  new ServerAClient(process.env.SERVER_A_API_KEY),
+  serverBClient,
+];
+
+app.get('/', (req, res) => {
+  res.json({ message: 'Welcome to Weski API!' });
+});
+
+/**
+ * POST /hotels/search
+ * Body: { start_date, end_date, group_size, ski_site }
+ * Returns: aggregated list of hotels from all upstream servers,
+ *          each with { hotel_name, number_of_people, price }
+ */
+app.post('/hotels/search', async (req, res) => {
+  const { start_date, end_date, group_size, ski_site } = req.body;
+
+  if (!start_date || !end_date || !group_size || ski_site == null) {
+    return res.status(400).json({
+      error: 'start_date, end_date, group_size and ski_site are required',
+    });
+  }
+
+  const searchRequest: HotelSearchRequest = {
+    start_date,
+    end_date,
+    group_size: Number(group_size),
+    ski_site: Number(ski_site),
+  };
+
+  // Fan out to all hotel servers in parallel; collect successes
+  const results = await Promise.allSettled(
+    hotelClients.map((client) => client.searchHotels(searchRequest))
+  );
+
+  const hotels = results.flatMap((result) =>
+    result.status === 'fulfilled' ? result.value : []
+  );
+
+  res.json({ hotels });
+});
+
+/**
+ * POST /hotels/search/stream
+ * Body: { query: { ski_site, from_date, to_date, group_size } }
+ *
+ * SSE endpoint for Server B: fires one request per group_size
+ * (group_size ... 10) and pushes each batch to the client as soon as
+ * that request settles, without waiting for the others.
+ *
+ * Each SSE event carries a JSON array of ServerBHotelResult.
+ * A final "done" event signals the end of the stream.
+ */
+app.post('/hotels/search/stream', async (req, res) => {
+  const { query } = req.body;
+  const { ski_site, from_date, to_date, group_size } = query ?? {};
+
+  if (!from_date || !to_date || !group_size || ski_site == null) {
+    return res.status(400).json({
+      error: 'query.ski_site, query.from_date, query.to_date and query.group_size are required',
+    });
+  }
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+
+  const searchRequest: HotelSearchRequest = {
+    start_date: from_date,
+    end_date: to_date,
+    group_size: Number(group_size),
+    ski_site: Number(ski_site),
+  };
+
+  for await (const batch of serverBClient.searchHotelsStream(searchRequest)) {
+    res.write(`data: ${JSON.stringify(batch)}\n\n`);
+  }
+
+  res.write('event: done\ndata: null\n\n');
+  res.end();
+});
+
+// SSE demo endpoint
+app.get('/events', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+
+  res.write('data: Connected to SSE\n\n');
+
+  let count = 0;
+  const interval = setInterval(() => {
+    count++;
+    res.write(`data: Event ${count}: ${new Date().toISOString()}\n\n`);
+    if (count >= 10) {
+      res.write('data: Stream ended\n\n');
+      res.end();
+      clearInterval(interval);
+    }
+  }, 2000);
+
+  req.on('close', () => {
+    clearInterval(interval);
+    res.end();
+  });
+});
+
+app.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
+});
